@@ -1,0 +1,40 @@
+{
+  "schema": "swe-verify/plan@1",
+  "id": "flaskr-title-validation",
+  "intent": "creating a post with a whitespace-only title is rejected with a validation error instead of silently publishing a blank post",
+  "domain": "fullstack",
+  "scope": { "include": ["examples/tutorial/flaskr/**", "examples/tutorial/run.py"] },
+  "fixture": {
+    "kind": "process",
+    "language": "py",
+    "program": "run.py",
+    "file": "examples/tutorial/run.py",
+    "ready": [
+      { "http": "http://127.0.0.1:{port}/", "status": 200, "timeoutMs": 30000 }
+    ]
+  },
+  "steps": [
+    { "seq": 1, "driver": "web", "action": "goto", "args": { "path": "/auth/register" } },
+    { "seq": 2, "driver": "web", "action": "fill", "args": { "label": "Username", "value": "alice" } },
+    { "seq": 3, "driver": "web", "action": "fill", "args": { "label": "Password", "value": "pw123" } },
+    { "seq": 4, "driver": "web", "action": "click", "args": { "role": "button", "name": "Register" } },
+    { "seq": 5, "driver": "web", "action": "goto", "args": { "path": "/auth/login" } },
+    { "seq": 6, "driver": "web", "action": "fill", "args": { "label": "Username", "value": "alice" } },
+    { "seq": 7, "driver": "web", "action": "fill", "args": { "label": "Password", "value": "pw123" } },
+    { "seq": 8, "driver": "web", "action": "click", "args": { "role": "button", "name": "Log In" } },
+    { "seq": 9, "driver": "web", "action": "waitFor", "args": { "role": "link", "name": "New" } },
+    { "seq": 10, "driver": "web", "action": "click", "args": { "role": "link", "name": "New" } },
+    { "seq": 11, "driver": "web", "action": "fill", "args": { "label": "Title", "value": "   " } },
+    { "seq": 12, "driver": "web", "action": "fill", "args": { "label": "Body", "value": "hello" } },
+    { "seq": 13, "driver": "web", "action": "click", "args": { "role": "button", "name": "Save" } },
+    { "seq": 14, "driver": "web", "action": "waitFor", "args": { "text": "Flaskr" } }
+  ],
+  "assertions": [
+    {
+      "id": "rejects-blank-title",
+      "kind": "ui-text",
+      "afterStep": 14,
+      "expect": { "visible": "Title is required." }
+    }
+  ]
+}
