@@ -3,7 +3,7 @@
   "id": "flaskr-title-validation",
   "intent": "creating a post with a whitespace-only title is rejected with a validation error instead of silently publishing a blank post",
   "domain": "fullstack",
-  "scope": { "include": ["examples/tutorial/flaskr/**"] },
+  "scope": { "include": ["examples/tutorial/flaskr/**", "examples/tutorial/run.py"] },
   "fixture": {
     "kind": "process",
     "language": "py",
